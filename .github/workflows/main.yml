@@ -20,9 +20,9 @@ jobs:
       - name: Build TWRP
         uses: rokibhasansagar/twrp-action@master
         with:
-          MANIFEST_URL: https://github.com
+          MANIFEST_URL: https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git
           MANIFEST_BRANCH: twrp-12.1
-          DEVICE_TREE_URL: https://github.com
+          DEVICE_TREE_URL: https://github.com/BoazJtek/android_device_xiaomi_creek.git
           DEVICE_TREE_BRANCH: main
           DEVICE_PATH: device/xiaomi/creek
           DEVICE_NAME: creek
