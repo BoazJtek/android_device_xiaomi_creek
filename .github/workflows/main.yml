@@ -1,1 +1,33 @@
+name: Build TWRP 12.1 for creek
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Free Disk Space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
+          sudo apt-get clean
+          df -h
+
+      - name: Build TWRP
+        uses: rokibhasansagar/twrp-action@master
+        with:
+          MANIFEST_URL: https://github.com
+          MANIFEST_BRANCH: twrp-12.1
+          DEVICE_TREE_URL: https://github.com
+          DEVICE_TREE_BRANCH: main
+          DEVICE_PATH: device/xiaomi/creek
+          DEVICE_NAME: creek
+          MAKEFILE_NAME: twrp_creek
+          BUILD_TARGET: recoveryimage
+          RELEASE_TAG: twrp-12.1-creek
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
