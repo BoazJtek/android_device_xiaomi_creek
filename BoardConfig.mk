@@ -82,4 +82,3 @@ TW_USE_TOOLBOX := true
 TW_INCLUDE_REPACKTOOLS := true
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_LIBRESETPROP := true
-TW_LOAD_VENDOR_MODULES := "panel_event_notifier.ko lct_tp.ko phy-msm-snps-hs.ko phy-msm-ssusb-qmp.ko dwc3-msm.ko"
