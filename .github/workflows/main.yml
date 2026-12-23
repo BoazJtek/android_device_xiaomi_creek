@@ -1,9 +1,17 @@
-name: Build TWRP 12.1 for creek
+name: Build OrangeFox R11.1 for creek (Neon Obsidian Black)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ fox-12.1 ]
   workflow_dispatch:
+
+env:
+  DEVICE_NAME: creek
+  DEVICE_PATH: device/xiaomi/creek
+  MAKEFILE_NAME: fox_creek
+  OF_MAINTAINER: BoazJtek
+  FOX_BUILD_TYPE: Unofficial
+  FOX_VERSION: R11.1_BoazJtek
 
 jobs:
   build:
@@ -19,29 +27,51 @@ jobs:
           git config --global user.name "BoazJtek"
           git config --global user.email "boazjtek@github.com"
 
-      - name: Sync TWRP 12.1 Manifest
+      - name: Sync OrangeFox 12.1 Manifest
         run: |
-          mkdir -p ~/twrp && cd ~/twrp
-          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+          mkdir -p ~/fox && cd ~/fox
+          repo init --depth=1 -u "https://gitlab.com/OrangeFox/Manifest.git" -b fox_12.1
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Clone creek Device Tree
         run: |
-          git clone https://github.com/BoazJtek/android_device_xiaomi_creek.git -b main ~/twrp/device/xiaomi/creek
+          git clone "${{ github.server_url }}/${{ github.repository }}" -b "${{ github.ref_name }}" ~/fox/${{ env.DEVICE_PATH }}
 
-      - name: Compile TWRP recoveryimage
+      - name: Apply Neon Obsidian Black Theme & BoazJtek Splash
         run: |
-          cd ~/twrp
+          cd ~/fox
+          THEME_DIR="bootable/recovery/gui/theme"
+          if [ -d "$THEME_DIR" ]; then
+            find "$THEME_DIR" -type f -name "*.xml" -exec sed -i               -e "s/#000000/#050508/gI"               -e "s/#121212/#050508/gI"               -e "s/#1E1E1E/#0A0A0F/gI"               -e "s/#FF8000/#00F0FF/gI"               -e "s/#FF6F00/#00F0FF/gI"               -e "s/#FFA000/#00D8E6/gI" {} +
+          fi
+          SPLASH_IMG=$(find bootable/recovery/gui/theme -name "splash.png" | head -n 1)
+          if [ -n "$SPLASH_IMG" ]; then
+            convert "$SPLASH_IMG"               -fill "#050508" -colorize 90%               -gravity South               -font DejaVu-Sans-Bold -pointsize 36 -fill "#00F0FF" -annotate +0+140 "OrangeFox by BoazJtek"               -font DejaVu-Sans -pointsize 28 -fill "#E0FFFF" -annotate +0+90 "Telegram: @Boazjtek"               "$SPLASH_IMG"
+          fi
+
+      - name: Compile OrangeFox Recovery
+        run: |
+          cd ~/fox
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
-          lunch twrp_creek-eng
+          export OF_MAINTAINER="BoazJtek"
+          export FOX_BUILD_TYPE="Unofficial"
+          export FOX_VERSION="R11.1_BoazJtek"
+          export OF_SUPPORT_ALL_BLOCK_OTA_UPDATES=1
+          export OF_FIX_OTA_UPDATE_MANUAL_FLASH_ERROR=1
+          export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
+          export OF_USE_MAGISKBOOT=1
+          export OF_USE_MAGISKBOOT_FOR_ALL_PATCHES=1
+          lunch ${{ env.MAKEFILE_NAME }}-eng
           mka recoveryimage -j$(nproc --all)
 
-      - name: Upload Release
+      - name: Upload OrangeFox Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: twrp-12.1-creek-${{ github.run_number }}
-          name: TWRP 12.1 for Redmi 15 (creek) - Build #${{ github.run_number }}
-          files: /home/runner/twrp/out/target/product/creek/recovery.img
+          tag_name: OrangeFox-R11.1-creek-BoazJtek-${{ github.run_number }}
+          name: OrangeFox R11.1 (creek) by BoazJtek - Build #${{ github.run_number }}
+          files: |
+            /home/runner/fox/out/target/product/creek/OrangeFox*.zip
+            /home/runner/fox/out/target/product/creek/recovery.img
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -26,3 +26,20 @@ PRODUCT_PACKAGES += \
     update_engine \
     update_verifier \
     update_engine_sideload
+
+
+
+OrangeFox Basis & Telegram Info
+
+PRODUCT_PROPERTY_OVERRIDES += 
+ro.fox.maintainer=BoazJtek 
+ro.fox.telegram=@Boazjtek 
+ro.fox.build_note="OrangeFox by BoazJtek | Telegram: @Boazjtek"
+
+
+OrangeFox Basis & Telegram Info
+
+PRODUCT_PROPERTY_OVERRIDES += 
+ro.fox.maintainer=BoazJtek 
+ro.fox.telegram=@Boazjtek 
+ro.fox.build_note="OrangeFox by BoazJtek | Telegram: @Boazjtek"
